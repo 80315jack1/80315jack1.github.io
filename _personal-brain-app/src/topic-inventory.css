@@ -19,3 +19,13 @@
 .recollection-import { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 20px; }
 
 .free-app:has(.inventory-page) ~ .data-tools > button:last-child{display:none}
+
+.managed-topic{display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.managed-topic .topic-open{display:block;width:100%;text-align:left;color:inherit;background:none;border:0;padding:0;flex:1}
+.managed-topic .topic-open footer{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.topic-actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:14px}
+.topic-actions button{display:inline-flex;align-items:center;gap:5px;border:1px solid #496752;border-radius:6px;padding:7px 10px;font-size:12px}
+.topic-actions .topic-completed{background:#294b35;color:#d3eddb}
+.topic-actions .topic-delete{color:#d7aaa0;border-color:#65534b}
+.topic-removed{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:15px 0;color:#c7d9cc}
+.topic-removed button{border:1px solid #496752;border-radius:6px;padding:6px 10px}
