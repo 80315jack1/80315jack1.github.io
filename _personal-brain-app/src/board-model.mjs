@@ -2,7 +2,8 @@ export const NOTE_KINDS=['TEXT','EVENT','CONCLUSION','ANALYSIS'];
 export function emptyBoard(){return {schemaVersion:1,id:'my-whiteboard',owner:'USER',nodes:[],edges:[],viewport:{x:0,y:0,zoom:1}};}
 export function validateBoard(board){
  if(!board||board.schemaVersion!==1||board.owner!=='USER'||!Array.isArray(board.nodes)||!Array.isArray(board.edges)||board.nodes.length>2000||board.edges.length>6000)throw Error('需要 Personal Brain 使用者白板 JSON');
- const ids=new Set();for(const n of board.nodes){if(typeof n.id!=='string'||!n.id||ids.has(n.id)||!['freeNote','drawing'].includes(n.type)||n.data?.createdBy!=='USER'||!Number.isFinite(n.position?.x)||!Number.isFinite(n.position?.y))throw Error('白板內容、位置或擁有者無效');
+ const ids=new Set();for(const n of board.nodes){if(typeof n.id!=='string'||!n.id||ids.has(n.id)||!['freeNote','drawing','boardImage'].includes(n.type)||n.data?.createdBy!=='USER'||!Number.isFinite(n.position?.x)||!Number.isFinite(n.position?.y))throw Error('白板內容、位置或擁有者無效');
+ if(n.type==='boardImage'&&(typeof n.data.src!=='string'||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.data.src)||n.data.src.length>8*1024*1024||typeof n.data.alt!=='string'))throw Error('圖片格式無效；請用 PNG、JPG、WebP 或 GIF');
  if(n.type==='freeNote'&&(!NOTE_KINDS.includes(n.data.kind)||typeof n.data.text!=='string'||n.data.text.length>100000||(n.data.fontSize!=null&&![16,20,28].includes(n.data.fontSize))))throw Error('白板文字或類型無效');
  if(n.type==='drawing'&&(!['LINE','PEN'].includes(n.data.kind)||!Array.isArray(n.data.points)||n.data.points.length<2||n.data.points.length>20000||n.data.points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y))||!['#b5d8c1','#e5c582','#a8bde8'].includes(n.data.color)||![2,4,7].includes(n.data.strokeWidth)||!Number.isFinite(n.data.bend??0)))throw Error('筆跡或線條無效');
  ids.add(n.id);if(n.data.sources&&!Array.isArray(n.data.sources))throw Error('來源格式無效');}
