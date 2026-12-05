@@ -1,5 +1,6 @@
 import {mergeDiaryJSON} from './diary-import.mjs';
 import {parseTopics,storageKey} from './recollection-import.mjs';
+import {receiveCodexResult} from './codex-handoff.mjs';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import defaultCatalog from './brain_materials.json';import defaultPatterns from './pattern_observations.json';
 import {validateDataPackage,loadPackage,savePackage} from './data-package.mjs';
@@ -10,6 +11,22 @@ export default function DataProvider({children}){
  const [dataset,setDataset]=useState({catalog:defaultCatalog,patterns:defaultPatterns});const [ready,setReady]=useState(false);const [open,setOpen]=useState(false);const [reader,setReader]=useState(false);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState('');const input=useRef();const importing=useRef(false);
  const [recollections,setRecollections]=useState(()=>{try{return parseTopics(localStorage.getItem(storageKey)||'null');}catch{return [];}});
  const openImport=()=>{setOpen(true);setNotice('');};
+ const receiving=useRef(false);
+ useEffect(()=>{
+  const params=new URLSearchParams(location.search),nonce=params.get('codexReceive'),opener=window.opener;
+  if(!opener||!nonce)return;
+  function receive(event){
+   if(receiving.current)return;
+   try{
+    const topics=receiveCodexResult(event,opener,nonce,recollections,localStorage);
+    if(!topics)return;
+    receiving.current=true;setRecollections(topics);setNotice('Codex 整理已接收：目前 '+topics.length+' 個議題。完成與刪除標記、日記和白板均保留。');
+    opener.postMessage({type:'personal-brain-codex-accepted',nonce,count:topics.length},'*');
+    params.delete('codexReceive');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+   }catch(error){setNotice('接收失敗：'+error.message+'。原始日記與白板未變動。');}
+  }
+  window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);
+ },[recollections]);
  useEffect(()=>{let active=true;loadPackage().then(data=>{if(data&&active)setDataset(validateDataPackage(data));}).catch(()=>{if(active)setNotice('既有資料無法讀取，請重新匯入；未覆寫原記錄。');}).finally(()=>{if(active)setReady(true);});return()=>{active=false}},[]);
  async function accept(file){if(!file||importing.current)return;importing.current=true;setBusy(true);setNotice('');try{if(file.size>50*1024*1024)throw Error('單一檔案上限 50 MB');const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(parsed?.format==='personal-brain-recollections'){
  const incoming=parseTopics(JSON.stringify(parsed));
